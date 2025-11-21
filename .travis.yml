@@ -1,0 +1,36 @@
+sudo: required
+
+language: cpp
+
+compiler:
+  - gcc
+
+env:
+  global:
+    - TRAVIS_CI_PATH=$(pwd)
+
+before_install:
+  - pip install --user cpp-coveralls
+  
+before_script:
+  - git submodule update
+  - cd $TRAVIS_CI_PATH/chapter5/googletest/googletest
+  - g++ -std=c++11 -I./include/ -I. -c ./src/gtest-all.cc -lpthread
+  - ar -rv libgtest.a gtest-all.o
+
+script:
+  - cd $TRAVIS_CI_PATH/chapter5/add01
+  - make test
+  - cd $TRAVIS_CI_PATH/chapter5/add02
+  - make test
+  - cd $TRAVIS_CI_PATH/chapter5/monster2
+  - make test
+  - cd $TRAVIS_CI_PATH/chapter5/monster3
+  - make test
+  - cd $TRAVIS_CI_PATH/chapter5/monster4
+  - make test
+
+after_success:
+  - cd $TRAVIS_CI_PATH/chapter5/monster4
+  - make gcov
+  - coveralls --exclude lib --exclude tests --gcov-options '\-lp'
